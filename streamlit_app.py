@@ -2,13 +2,16 @@ import streamlit as st
 
 st.title("Ma Boutique Thiès")
 st.write("Vends tes produits, trouve des acheteurs !")
-st.info("Pour publier : envoie 500 FCFA sur Wave / Orange Money au 766119037, puis remplis le formulaire.")
+
+WAVE_LINK = "https://pay.wave.com/m/M_sn_iB2xTltaBAUn/c/sn/?amount=500"
 
 if "produits" not in st.session_state:
     st.session_state.produits = [
         {"nom": "Robe en wax", "prix": 8000, "vendeur": "Aminata", "whatsapp": "771234567", "categorie": "Habits", "photo": None, "paiement": "Wave"},
         {"nom": "Écouteurs Bluetooth", "prix": 5000, "vendeur": "Moussa", "categorie": "Accessoires", "whatsapp": "781234567", "photo": None, "paiement": "Cash à la livraison"},
     ]
+if "a_publier" not in st.session_state:
+    st.session_state.a_publier = None
 
 st.subheader("Publier un produit")
 with st.form("ajout"):
@@ -21,8 +24,22 @@ with st.form("ajout"):
     photo = st.file_uploader("Photo du produit", type=["jpg", "png", "jpeg"])
     valider = st.form_submit_button("Publier - 500 FCFA")
     if valider and nom and prix:
-        st.session_state.produits.append({"nom": nom, "prix": prix, "vendeur": vendeur, "whatsapp": whatsapp, "categorie": categorie, "photo": photo, "paiement": paiement})
-        st.success("Produit publié ! N'oublie pas d'envoyer 500 FCFA au 766119037 sur Wave / Orange Money.")
+        st.session_state.a_publier = {"nom": nom, "prix": prix, "vendeur": vendeur, "whatsapp": whatsapp, "categorie": categorie, "photo": photo, "paiement": paiement}
+        st.rerun()
+
+if st.session_state.a_publier:
+    st.warning("Pour publier, paie 500 FCFA. Choisis :")
+    choix = st.radio("Payer avec :", ["Wave", "Orange Money"])
+    if choix == "Wave":
+        st.link_button("Payer 500F avec Wave - Fatoushop", WAVE_LINK)
+    else:
+        st.write("Envoie 500 FCFA au 766119037 sur Orange Money")
+        st.link_button("Ouvrir Orange Money", "https://www.orange.sn/")
+    if st.button("J'ai payé, publier mon produit"):
+        st.session_state.produits.append(st.session_state.a_publier)
+        st.session_state.a_publier = None
+        st.success("Produit publié !")
+        st.rerun()
 
 st.subheader("Produits à vendre")
 for p in st.session_state.produits:
